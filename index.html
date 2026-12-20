@@ -1,24 +1,22 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اختبر لغاتك</title>
+<title>Guess the Language</title>
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mut:#6b7587;--pri:#3b5bdb;--ok:#2b9348;--bad:#d62839;--bd:#dde2ee}
 @media(prefers-color-scheme:dark){:root{--bg:#10141f;--card:#1a2030;--tx:#eef1f8;--mut:#98a2b8;--pri:#748ffc;--ok:#51cf66;--bad:#ff6b6b;--bd:#2c3550}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:24px;width:100%;max-width:520px;align-self:flex-start}
 h1{font-size:22px;margin:0 0 6px}
 .bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin:12px 0 4px}
 .bar i{display:block;height:100%;background:var(--pri);width:0;transition:width .3s}
 .meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px}
-.lang{font-weight:700;font-size:18px;margin:18px 0 10px}
-.play{width:100%;padding:16px;font-size:18px;border:0;border-radius:14px;background:var(--pri);color:#fff;cursor:pointer}
-.show{background:none;border:0;color:var(--pri);cursor:pointer;margin:10px 0;font-size:14px}
-.txt{font-size:20px;text-align:center;margin:6px 0;direction:ltr;min-height:28px}
-.opt{display:block;width:100%;text-align:start;padding:14px;margin:8px 0;border:2px solid var(--bd);border-radius:12px;background:none;color:var(--tx);font-size:16px;cursor:pointer}
+.q{font-weight:700;font-size:18px;margin:18px 0 12px}
+.play{width:100%;padding:18px;font-size:18px;border:0;border-radius:14px;background:var(--pri);color:#fff;cursor:pointer;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border:2px solid var(--bd);border-radius:12px;background:none;color:var(--tx);font-size:17px;cursor:pointer}
 .opt:hover:not(:disabled){border-color:var(--pri)}
 .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
 .opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
@@ -26,63 +24,62 @@ h1{font-size:22px;margin:0 0 6px}
 .next{width:100%;padding:13px;border:0;border-radius:12px;background:var(--tx);color:var(--bg);font-size:16px;cursor:pointer;display:none}
 .score{font-size:54px;text-align:center;margin:20px 0}
 .center{text-align:center}
+.warn{color:var(--bad);font-size:14px;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="card" id="app"></div>
 <script>
 const Q=[
-{l:"en-US",n:"الإنجليزية",t:"Where is the train station?",a:"أين محطة القطار؟",w:["كم الساعة الآن؟","أريد كوب ماء","أين المطار؟"]},
-{l:"fr-FR",n:"الفرنسية",t:"Je voudrais un café, s'il vous plaît",a:"أريد قهوة من فضلك",w:["أين الفندق؟","شكراً جزيلاً","أنا أحب الشاي"]},
-{l:"es-ES",n:"الإسبانية",t:"¿Cuánto cuesta esto?",a:"كم سعر هذا؟",w:["أين الحمام؟","ما اسمك؟","أنا جائع"]},
-{l:"de-DE",n:"الألمانية",t:"Ich komme aus Ägypten",a:"أنا من مصر",w:["أنا أسكن في برلين","أنا طالب","أنا أتكلم الألمانية"]},
-{l:"it-IT",n:"الإيطالية",t:"Buongiorno, come stai?",a:"صباح الخير، كيف حالك؟",w:["مساء الخير، إلى اللقاء","شكراً، لا بأس","أين المطعم؟"]},
-{l:"tr-TR",n:"التركية",t:"Teşekkür ederim, çok güzel",a:"شكراً، جميل جداً",w:["من فضلك ساعدني","لا أفهم","كم الساعة؟"]},
-{l:"ja-JP",n:"اليابانية",t:"ありがとうございます",a:"شكراً جزيلاً",w:["صباح الخير","آسف","إلى اللقاء"]},
-{l:"ko-KR",n:"الكورية",t:"안녕하세요",a:"مرحباً",w:["شكراً لك","مع السلامة","أنا آسف"]},
-{l:"ru-RU",n:"الروسية",t:"Я не понимаю",a:"أنا لا أفهم",w:["أنا أحبك","أين المترو؟","اسمي أحمد"]},
-{l:"pt-BR",n:"البرتغالية",t:"Eu gostaria de uma mesa para dois",a:"أريد طاولة لشخصين",w:["أريد غرفة لليلة واحدة","أين محطة الحافلات؟","أنا أحب كرة القدم"]},
-{l:"zh-CN",n:"الصينية",t:"你好，我叫小明",a:"مرحباً، اسمي شياو مينغ",w:["مرحباً، أنا جائع","وداعاً يا صديقي","شكراً على الطعام"]},
-{l:"nl-NL",n:"الهولندية",t:"Waar is het ziekenhuis?",a:"أين المستشفى؟",w:["أين المدرسة؟","هل تتكلم الإنجليزية؟","أنا مريض"]}
+{l:"fr-FR",n:"French",t:"Bonjour, je voudrais réserver une table pour deux personnes ce soir"},
+{l:"it-IT",n:"Italian",t:"Buongiorno, vorrei un caffè e un cornetto, per favore"},
+{l:"es-ES",n:"Spanish",t:"Hola, ¿dónde está la estación de tren más cercana?"},
+{l:"de-DE",n:"German",t:"Guten Tag, ich möchte gerne ein Zimmer für zwei Nächte buchen"},
+{l:"pt-BR",n:"Portuguese",t:"Olá, eu gostaria de uma mesa para dois, por favor"},
+{l:"nl-NL",n:"Dutch",t:"Goedemorgen, waar is het dichtstbijzijnde ziekenhuis?"},
+{l:"tr-TR",n:"Turkish",t:"Merhaba, bu ne kadar? Çok güzel görünüyor"},
+{l:"ru-RU",n:"Russian",t:"Здравствуйте, я не понимаю по-русски, вы говорите по-английски?"},
+{l:"ja-JP",n:"Japanese",t:"こんにちは、駅はどこですか？ありがとうございます"},
+{l:"ko-KR",n:"Korean",t:"안녕하세요, 저는 한국어를 공부하고 있습니다"},
+{l:"zh-CN",n:"Chinese",t:"你好，请问洗手间在哪里？谢谢你"},
+{l:"sv-SE",n:"Swedish",t:"Hej, jag skulle vilja ha en kopp kaffe, tack så mycket"}
 ];
+const POOL=["French","Italian","Spanish","German","Portuguese","Dutch","Turkish","Russian","Japanese","Korean","Chinese","Swedish"];
+const similar={French:["Italian","Spanish","Portuguese"],Italian:["Spanish","Portuguese","French"],Spanish:["Portuguese","Italian","French"],Portuguese:["Spanish","Italian","French"],German:["Dutch","Swedish","Russian"],Dutch:["German","Swedish","French"],Swedish:["German","Dutch","Turkish"],Japanese:["Korean","Chinese","Turkish"],Korean:["Japanese","Chinese","Turkish"],Chinese:["Japanese","Korean","Turkish"],Turkish:["Russian","Korean","German"],Russian:["Turkish","German","Swedish"]};
 const app=document.getElementById("app");
-let order,i,score,showT;
+let order,i,score;
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 function speak(q){
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q.t);u.lang=q.l;u.rate=.85;
-  const v=speechSynthesis.getVoices().find(x=>x.lang.replace("_","-").startsWith(q.l.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+  const v=speechSynthesis.getVoices().find(x=>x.lang.replace("_","-").toLowerCase().startsWith(q.l.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
 }
-function start(){order=shuffle(Q);i=0;score=0;showT=false;render()}
+function start(){order=shuffle(Q);i=0;score=0;render()}
 function render(){
   if(i>=order.length){
     const p=Math.round(score/order.length*100);
-    app.innerHTML=`<h1 class="center">النتيجة</h1><div class="score">${score} / ${order.length}</div><p class="center">${p>=80?"ممتاز! 🔥":p>=50?"كويس، كمّل 👍":"حاول تاني 💪"}</p><button class="play" onclick="start()">ابدأ من جديد</button>`;return}
-  const q=order[i];showT=false;
-  app.innerHTML=`<h1>اختبر لغاتك 🌍</h1>
-  <div class="meta"><span>سؤال ${i+1} من ${order.length}</span><span>النقاط: ${score}</span></div>
+    app.innerHTML=`<h1 class="center">Your score</h1><div class="score">${score} / ${order.length}</div><p class="center">${p>=80?"Excellent! 🔥":p>=50?"Good job, keep practicing 👍":"Keep listening, you'll get it 💪"}</p><button class="play" onclick="start()">Play again</button>`;return}
+  const q=order[i];
+  app.innerHTML=`<h1>Guess the Language 🌍</h1>
+  <div class="meta"><span>Question ${i+1} of ${order.length}</span><span>Score: ${score}</span></div>
   <div class="bar"><i style="width:${i/order.length*100}%"></i></div>
-  <div class="lang">اسمع الجملة دي بـ${q.n} واختار معناها</div>
-  <button class="play" id="p">🔊 اسمع</button>
-  <div class="center"><button class="show" id="s">اظهر النص</button></div>
-  <div class="txt" id="t"></div>
+  <div class="q">Listen and choose the language you hear:</div>
+  <button class="play" id="p">🔊 Play audio</button>
   <div id="o"></div><div class="msg" id="m"></div>
-  <button class="next" id="n">${i==order.length-1?"شوف النتيجة":"السؤال التالي"}</button>`;
+  <button class="next" id="n">${i==order.length-1?"See results":"Next question"}</button>
+  ${"speechSynthesis"in window?"":'<div class="warn">Your browser does not support audio. Please open this page in Chrome.</div>'}`;
   document.getElementById("p").onclick=()=>speak(q);
-  document.getElementById("s").onclick=()=>{showT=!showT;document.getElementById("t").textContent=showT?q.t:"";document.getElementById("s").textContent=showT?"اخفي النص":"اظهر النص"};
   const o=document.getElementById("o");
-  shuffle([q.a,...q.w]).forEach(x=>{const b=document.createElement("button");b.className="opt";b.textContent=x;b.onclick=()=>pick(b,x===q.a,q);o.appendChild(b)});
-  setTimeout(()=>speak(q),300);
+  shuffle([q.n,...similar[q.n]]).forEach(x=>{const b=document.createElement("button");b.className="opt";b.textContent=x;b.onclick=()=>pick(b,x===q.n,q);o.appendChild(b)});
+  setTimeout(()=>speak(q),400);
 }
 function pick(b,ok,q){
-  speechSynthesis.cancel();
-  document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add("ok")});
+  try{speechSynthesis.cancel()}catch(e){}
+  document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===q.n)x.classList.add("ok")});
   const m=document.getElementById("m");
-  if(ok){score++;m.textContent="✅ إجابة صحيحة!";m.style.color="var(--ok)"}
-  else{b.classList.add("bad");m.textContent="❌ غلط، الصح هو اللي باللون الأخضر";m.style.color="var(--bad)"}
-  document.getElementById("t").textContent=q.t;
+  if(ok){score++;m.textContent="✅ Correct! It was "+q.n+".";m.style.color="var(--ok)"}
+  else{b.classList.add("bad");m.textContent="❌ Wrong. The correct answer was "+q.n+".";m.style.color="var(--bad)"}
   const n=document.getElementById("n");n.style.display="block";n.onclick=()=>{i++;render()};
 }
-if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>{};
 start();
 </script>
 </body>
