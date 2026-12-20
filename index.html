@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبر لغاتك</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mut:#6b7587;--pri:#3b5bdb;--ok:#2b9348;--bad:#d62839;--bd:#dde2ee}
+@media(prefers-color-scheme:dark){:root{--bg:#10141f;--card:#1a2030;--tx:#eef1f8;--mut:#98a2b8;--pri:#748ffc;--ok:#51cf66;--bad:#ff6b6b;--bd:#2c3550}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:24px;width:100%;max-width:520px;align-self:flex-start}
+h1{font-size:22px;margin:0 0 6px}
+.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;background:var(--pri);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px}
+.lang{font-weight:700;font-size:18px;margin:18px 0 10px}
+.play{width:100%;padding:16px;font-size:18px;border:0;border-radius:14px;background:var(--pri);color:#fff;cursor:pointer}
+.show{background:none;border:0;color:var(--pri);cursor:pointer;margin:10px 0;font-size:14px}
+.txt{font-size:20px;text-align:center;margin:6px 0;direction:ltr;min-height:28px}
+.opt{display:block;width:100%;text-align:start;padding:14px;margin:8px 0;border:2px solid var(--bd);border-radius:12px;background:none;color:var(--tx);font-size:16px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.msg{min-height:26px;font-weight:700;margin:8px 0}
+.next{width:100%;padding:13px;border:0;border-radius:12px;background:var(--tx);color:var(--bg);font-size:16px;cursor:pointer;display:none}
+.score{font-size:54px;text-align:center;margin:20px 0}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+<script>
+const Q=[
+{l:"en-US",n:"الإنجليزية",t:"Where is the train station?",a:"أين محطة القطار؟",w:["كم الساعة الآن؟","أريد كوب ماء","أين المطار؟"]},
+{l:"fr-FR",n:"الفرنسية",t:"Je voudrais un café, s'il vous plaît",a:"أريد قهوة من فضلك",w:["أين الفندق؟","شكراً جزيلاً","أنا أحب الشاي"]},
+{l:"es-ES",n:"الإسبانية",t:"¿Cuánto cuesta esto?",a:"كم سعر هذا؟",w:["أين الحمام؟","ما اسمك؟","أنا جائع"]},
+{l:"de-DE",n:"الألمانية",t:"Ich komme aus Ägypten",a:"أنا من مصر",w:["أنا أسكن في برلين","أنا طالب","أنا أتكلم الألمانية"]},
+{l:"it-IT",n:"الإيطالية",t:"Buongiorno, come stai?",a:"صباح الخير، كيف حالك؟",w:["مساء الخير، إلى اللقاء","شكراً، لا بأس","أين المطعم؟"]},
+{l:"tr-TR",n:"التركية",t:"Teşekkür ederim, çok güzel",a:"شكراً، جميل جداً",w:["من فضلك ساعدني","لا أفهم","كم الساعة؟"]},
+{l:"ja-JP",n:"اليابانية",t:"ありがとうございます",a:"شكراً جزيلاً",w:["صباح الخير","آسف","إلى اللقاء"]},
+{l:"ko-KR",n:"الكورية",t:"안녕하세요",a:"مرحباً",w:["شكراً لك","مع السلامة","أنا آسف"]},
+{l:"ru-RU",n:"الروسية",t:"Я не понимаю",a:"أنا لا أفهم",w:["أنا أحبك","أين المترو؟","اسمي أحمد"]},
+{l:"pt-BR",n:"البرتغالية",t:"Eu gostaria de uma mesa para dois",a:"أريد طاولة لشخصين",w:["أريد غرفة لليلة واحدة","أين محطة الحافلات؟","أنا أحب كرة القدم"]},
+{l:"zh-CN",n:"الصينية",t:"你好，我叫小明",a:"مرحباً، اسمي شياو مينغ",w:["مرحباً، أنا جائع","وداعاً يا صديقي","شكراً على الطعام"]},
+{l:"nl-NL",n:"الهولندية",t:"Waar is het ziekenhuis?",a:"أين المستشفى؟",w:["أين المدرسة؟","هل تتكلم الإنجليزية؟","أنا مريض"]}
+];
+const app=document.getElementById("app");
+let order,i,score,showT;
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function speak(q){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q.t);u.lang=q.l;u.rate=.85;
+  const v=speechSynthesis.getVoices().find(x=>x.lang.replace("_","-").startsWith(q.l.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+function start(){order=shuffle(Q);i=0;score=0;showT=false;render()}
+function render(){
+  if(i>=order.length){
+    const p=Math.round(score/order.length*100);
+    app.innerHTML=`<h1 class="center">النتيجة</h1><div class="score">${score} / ${order.length}</div><p class="center">${p>=80?"ممتاز! 🔥":p>=50?"كويس، كمّل 👍":"حاول تاني 💪"}</p><button class="play" onclick="start()">ابدأ من جديد</button>`;return}
+  const q=order[i];showT=false;
+  app.innerHTML=`<h1>اختبر لغاتك 🌍</h1>
+  <div class="meta"><span>سؤال ${i+1} من ${order.length}</span><span>النقاط: ${score}</span></div>
+  <div class="bar"><i style="width:${i/order.length*100}%"></i></div>
+  <div class="lang">اسمع الجملة دي بـ${q.n} واختار معناها</div>
+  <button class="play" id="p">🔊 اسمع</button>
+  <div class="center"><button class="show" id="s">اظهر النص</button></div>
+  <div class="txt" id="t"></div>
+  <div id="o"></div><div class="msg" id="m"></div>
+  <button class="next" id="n">${i==order.length-1?"شوف النتيجة":"السؤال التالي"}</button>`;
+  document.getElementById("p").onclick=()=>speak(q);
+  document.getElementById("s").onclick=()=>{showT=!showT;document.getElementById("t").textContent=showT?q.t:"";document.getElementById("s").textContent=showT?"اخفي النص":"اظهر النص"};
+  const o=document.getElementById("o");
+  shuffle([q.a,...q.w]).forEach(x=>{const b=document.createElement("button");b.className="opt";b.textContent=x;b.onclick=()=>pick(b,x===q.a,q);o.appendChild(b)});
+  setTimeout(()=>speak(q),300);
+}
+function pick(b,ok,q){
+  speechSynthesis.cancel();
+  document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add("ok")});
+  const m=document.getElementById("m");
+  if(ok){score++;m.textContent="✅ إجابة صحيحة!";m.style.color="var(--ok)"}
+  else{b.classList.add("bad");m.textContent="❌ غلط، الصح هو اللي باللون الأخضر";m.style.color="var(--bad)"}
+  document.getElementById("t").textContent=q.t;
+  const n=document.getElementById("n");n.style.display="block";n.onclick=()=>{i++;render()};
+}
+if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>{};
+start();
+</script>
+</body>
+</html>
